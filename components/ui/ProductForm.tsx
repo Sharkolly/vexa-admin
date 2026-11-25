@@ -202,7 +202,7 @@ subCategory: '',
 
   return (
     <form
-      className="grid lg:grid-cols-3 gap-8 items-start max-w-7xl mx-auto px-4 sm:px-6 py-6"
+      className="grid xl:grid-cols-3 gap-8 items-start max-w-7xl mx-auto px-4 sm:px-6 py-6"
       onSubmit={(e) => handleSubmit(e)}
     >
       <div className="lg:col-span-2 space-y-8">
@@ -298,7 +298,7 @@ subCategory: '',
         />
       </div>
 
-      <div className="space-y-6 lg:sticky lg:top-20">
+      <div className="space-y-6 xl:sticky xl:top-20 ">
         <RightAside
           handleOnChange={handleOnChange}
           product={product}

@@ -34,7 +34,6 @@ const RightAside = ({
   //   (c: { slug: string }) => c.slug === selectedCategory,
   // );
 
-
   const categoryOnChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newCat = e.target.value;
     console.log(newCat);
@@ -96,9 +95,9 @@ const RightAside = ({
                   {category.name}
                 </option>
               ))} */}
-               <option value="" className='lowercase hidden' disabled>
-    Select a category
-  </option>
+              <option value="" className="lowercase hidden" disabled>
+                Select a category
+              </option>
               {categories_and_subCategories?.categories?.map(
                 (category: string) => (
                   <option
@@ -135,9 +134,9 @@ const RightAside = ({
                 ),
               )} */}
               {/* <option value="">Select Sub Category</option> */}
-                  <option value="" className='lowercase hidden' disabled>
-    Select a sub category
-  </option>
+              <option value="" className="lowercase hidden" disabled>
+                Select a sub category
+              </option>
               {categories_and_subCategories?.subCategories?.map(
                 (sub: string) => (
                   <option key={sub} value={sub} className="capitalize ">

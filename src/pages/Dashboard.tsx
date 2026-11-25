@@ -118,7 +118,7 @@ export const VendorDashboard: React.FC = () => {
   };
 
   return (
-    <div className="md:pt-20 max-md:pt-22 xl:pr-10 xl:pl-70 w-full min-h-screen bg-slate-50 p-4 sm:p-6 font-sans text-slate-900 space-y-8">
+    <div className="md:pt-20 lg:ml-54 max-md:pt-22 xl:pr-10 min-h-screen bg-slate-50 p-4 sm:p-6 font-sans text-slate-900 space-y-8 overflow-x-hidden">
       
       {/* HEADER SECTION */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -127,7 +127,7 @@ export const VendorDashboard: React.FC = () => {
             Store Overview
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Real-time performance, sales metrics, and store activity for Vexa Atelier.
+            Real-time performance, sales metrics, and store activity for FEXA Atelier.
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export const VendorDashboard: React.FC = () => {
       </div>
 
       {/* KPI STAT CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
         
         {/* Total Revenue */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
@@ -245,7 +245,7 @@ export const VendorDashboard: React.FC = () => {
       </div>
 
       {/* ANALYTICS & TOP PRODUCTS GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         
         {/* Sales Performance Visualizer */}
         <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">

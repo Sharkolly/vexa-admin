@@ -7,31 +7,26 @@ import {
 import { Link } from "react-router-dom";
 import { ConfirmationModal } from "../../components/ui/PopUp";
 import { FeedbackModal } from "../../components/ui/Feedback";
+import MobileProducts from "../../components/ui/MobileProducts";
+import {getPages, formatNaira, renderStatusBadge} from "../../utils/functions";
 import { useAuthContextStore } from "../../store/useAuthContext";
-import { PackageCheck, PackageX, RefreshCcw } from "lucide-react";
+import {
+  PackageCheck,
+  PackageX,
+  RefreshCcw,
+  MoreVertical,
+  Eye,
+  Power,
+  Trash2,
+} from "lucide-react";
 import Swal from "sweetalert2";
 import "../sweetalert.css";
 import { toast } from "react-hot-toast";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Loader from "../../components/Loader";
+import type { ProductItem } from "../../types/product.types";
 import API from "../../api/api";
 import type { AxiosError } from "axios";
-
-export interface ProductItem {
-  _id: string;
-  name: string;
-  slug: string;
-  price: number;
-  discount: number;
-  category: string;
-  subCategory: string;
-  condition: string;
-  stock: "in_stock" | "low_stock" | "out_of_stock";
-  stockQuantity: number;
-  images: string[];
-  vendorName?: string;
-  createdAt: string;
-}
 
 interface AdminProductListProps {
   onEditProduct?: (productId: string) => void;
@@ -44,6 +39,13 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
 }) => {
   const { mutate, isPending, isSuccess, isError } =
     useMutationDeleteProductFunction();
+
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+
+  const openOptionsBtn = (id: string) => {
+    setActiveMenuId((prevId) => (prevId === id ? null : id));
+  };
+
   const [currentPage, setCurrentPage] = useState(1);
   const {
     data,
@@ -113,12 +115,6 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
     ? (searchData ??
       data ?? { data: [], currentPage: 1, totalPages: 1, totalProducts: 0 })
     : (data ?? { data: [], currentPage: 1, totalPages: 1, totalProducts: 0 });
-
-  // const displayedSearchData = query
-  // ? (searchData ?? data?.data ?? [])
-  // : (data?.data ?? []);
-
-  console.log(displayedSearchData?.data);
 
   const handleDelete = async (productId: string) => {
     try {
@@ -276,48 +272,10 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
     };
   }, [displayedSearchData.data]);
 
-  // Format Currency
-  const formatNaira = (amount: number) => {
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const deleteConfirmation = (product: { _id: string; name: string }) => {
-    // setIsModalOpen(true);
-    setProductToDelete(product);
-  };
-
-  // Status Badge Helper
-  const renderStatusBadge = (status: ProductItem["stock"], qty: number) => {
-    switch (status) {
-      case "in_stock":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            In Stock {qty}
-          </span>
-        );
-      case "low_stock":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-            Low Stock {qty}
-          </span>
-        );
-      case "out_of_stock":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-            Out of Stock
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
+const deleteConfirmation = (product: { _id: string; name: string }) => {
+      // setIsModalOpen(true);
+      setProductToDelete(product);
+    };
 
   const displayedCurrentPage =
     (currentPage ?? 1) ? (data?.currentPage ?? 1) : 1;
@@ -325,48 +283,13 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
   const displayedTotalPages = displayedSearchData?.totalPages ?? 1;
 
   if (totalPages < 1) return null;
-  const getPages = () => {
-    const pages: (number | "...")[] = [];
-    if (displayedTotalPages <= 7) {
-      for (let i = 1; i <= displayedTotalPages; i++) {
-        pages.push(i);
-      }
-      return pages;
-    }
-    if (displayedCurrentPage <= 4) {
-      return [1, 2, 3, 4, 5, "...", displayedTotalPages];
-    }
-    if (displayedCurrentPage >= displayedTotalPages - 3) {
-      return [
-        1,
-        "...",
-        displayedTotalPages - 4,
-        displayedTotalPages - 3,
-        displayedTotalPages - 2,
-        displayedTotalPages - 1,
-        displayedTotalPages,
-      ];
-    }
-    return [
-      1,
-      "...",
-      displayedCurrentPage - 1,
-      displayedCurrentPage,
-      displayedCurrentPage + 1,
-      "...",
-      displayedTotalPages,
-    ];
-  };
-  const pages = getPages();
+  
+  const pages = getPages(displayedTotalPages, displayedCurrentPage);
 
   const RefreshBtn = () => dataRefetch();
 
   const searchOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
-  };
-
-  const navigateToLink = (link: string) => {
-    window.location.href = link;
   };
   return (
     <div>
@@ -375,7 +298,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
           <Loader />
         </div>
       ) : (
-        <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-19   xl:pl-70   md:pt-20    w-full xl:pr-10 space-y-6">
+        <div className="min-h-screen lg:ml-54 bg-gray-50/50 p-4  max-md:pt-19 md:pt-20  xl:pr-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -386,7 +309,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                   {displayedSearchData?.totalProducts} Total
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+              <p className="text-xs sm:text-sm text-gray-500 mt-1 ">
                 Manage products, update prices, monitor stock levels, and edit
                 details.
               </p>
@@ -410,7 +333,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                     d="M12 4v16m8-8H4"
                   />
                 </svg>
-                <span>Add New Product</span>
+                <span>Add Product</span>
               </Link>
 
               <button
@@ -431,7 +354,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
               Products Stats
             </h2>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-5  gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5  gap-3 sm:gap-4">
             <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
               <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                 Total Products <span> {query && `of ${query}`} </span>
@@ -554,9 +477,9 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
             </div>
           )}
 
-          <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+          <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto">
+            <div className="overflow-x-auto lg:w-[130%] xl:w-full">
+              <table className="w-full text-left border-collapse border border-gray-200 ">
                 <thead>
                   <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                     <th className="py-3 px-3 w-10">
@@ -570,12 +493,23 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                         className="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                       />
                     </th>
-                    <th className="py-3 px-3">Product</th>
-                    <th className="py-3 px-3">Category</th>
-                    <th className="py-3 px-3">Price</th>
-                    <th className="py-3 px-3 max-lg:hidden">Condition</th>
-                    <th className="py-3 px-3">Stock</th>
-                    <th className="py-3 px-3 text-right">Actions</th>
+                    <th className="py-3 px-3 border border-gray-200">
+                      Product
+                    </th>
+                    <th className="py-3 px-3 border border-gray-200">
+                      Category
+                    </th>
+                    <th className="py-3 px-3 border border-gray-200">Price</th>
+                    <th className="py-3 px-3 border border-gray-200 ">
+                      Condition
+                    </th>
+                    <th className="py-3 px-3 border border-gray-200">Stock</th>
+                    <th className="py-3 px-3 border border-gray-200">
+                      Disabled
+                    </th>
+                    <th className="py-3 px-3 border border-gray-200 text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-xs text-gray-700">
@@ -594,17 +528,11 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                       return (
                         <tr
                           key={product._id}
-                          title="View product in store"
-                          onClick={() =>
-                            navigateToLink(
-                              `https://vexa-shop.vercel.app/products/${product.category}/${product.subCategory}/${product.slug}/${product._id}`,
-                            )
-                          }
                           className={`hover:bg-gray-200/60  cursor-pointer transition-colors ${
                             isSelected ? "bg-emerald-50/30" : ""
                           }`}
                         >
-                          <td className="py-3 px-3">
+                          <td className="border border-gray-200 py-1.5 px-3 ">
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -613,15 +541,15 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                             />
                           </td>
 
-                          <td className="py-3 px-3">
-                            <div className="flex items-center gap-3 truncate">
+                          <td className="border border-gray-200 py-1.5 px-3 ">
+                            <div className="flex items-center gap-3 max-xl:truncate  w-full">
                               <img
                                 src={product.images[0] || "/placeholder.png"}
                                 alt={product.name}
                                 loading="lazy"
                                 className="w-15 h-15 rounded-sm object-cover border border-gray-200 bg-gray-50 flex-shrink-0"
                               />
-                              <div className="truncate max-w-[80px]">
+                              <div className="max-xl:truncate max-w-[80px">
                                 <h3 className="font-semibold text-gray-900 truncate hover:text-emerald-600 transition-colors">
                                   {product.name}
                                 </h3>
@@ -642,7 +570,10 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                             </div>
                           </td>
 
-                          <td className="py-3 px-3" title={product._id}>
+                          <td
+                            className="border border-gray-200 py-1.5 px-3"
+                            title={product._id}
+                          >
                             <div className="capitalize truncate font-medium text-gray-800">
                               {product.category}
                             </div>
@@ -651,7 +582,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                             </div>
                           </td>
 
-                          <td className="py-3 px-3">
+                          <td className="border border-gray-200 py-1.5 px-3">
                             <div className="font-bold text-gray-900">
                               {formatNaira(product.price)}
                             </div>
@@ -662,19 +593,24 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                             )}
                           </td>
 
-                          <td className="py-3 px-3 font-medium max-lg:hidden text-gray-600">
+                          <td className="border border-gray-200 py-1.5 px-3 font-medium  text-gray-600">
                             {product.condition}
                           </td>
 
-                          <td className="py-3 truncate  font-semibold px-3">
+                          <td className="border border-gray-200 py-1.5 truncate  font-semibold px-3">
                             {renderStatusBadge(
                               product.stock,
                               product.stockQuantity,
                             )}
                           </td>
 
-                          <td className="py-3 px-3 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
+                          <td className="border border-gray-200 py-1.5 px-3 text-center ">
+                            <span>
+                              {product.disabled ? "Disabled" : "Not Disabled"}
+                            </span>
+                          </td>
+                          <td className="border border-gray-200 py-1.5 px-3 text-right ">
+                            <div className="flex items-center justify-end gap-2">
                               <Link
                                 to={`/edit-product/${user?._id}/${product._id}`}
                                 onClick={(e) => {
@@ -684,7 +620,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                                   }
                                 }}
                                 title="Edit Product"
-                                className="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 transition-all flex items-center gap-1 font-semibold text-xs border border-emerald-200"
+                                className="p-1.5 rounded-lg hidde text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 transition-all flex items-center gap-1 font-semibold text-xs border border-emerald-200"
                               >
                                 <svg
                                   className="w-3.5 h-3.5"
@@ -701,353 +637,171 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                                 </svg>
                                 <span>Edit</span>
                               </Link>
+                              <div className="relative inline-block">
+                                <button
+                                  type="button"
+                                  onClick={() => openOptionsBtn(product._id)}
+                                  className="flex h-9 w-9 items-center justify-center rounded-lg
+        text-gray-500 transition hover:bg-gray-100 hover:text-gray-900
+        focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                >
+                                  <MoreVertical size={20} />
+                                </button>
 
-                              <div
-                                className={`p-1.5 rounded-xl hover:text-gray-800 hover:bg-gray-100 ${
-                                  product.stock === "out_of_stock"
-                                    ? "text-red-600"
-                                    : product.stock === "in_stock"
-                                      ? "text-blue-600"
-                                      : "text-orange-600"
-                                }`}
-                                title={`The Stock is ${product.stock}. Tap to change.`}
-                              >
-                                {product.stock === "low_stock" ||
-                                product.stock === "out_of_stock" ? (
-                                  <PackageX
-                                    size={18}
-                                    onClick={() =>
-                                      toggleStockStatus(
-                                        product.stock,
-                                        product._id,
-                                      )
-                                    }
-                                  />
-                                ) : (
-                                  <PackageCheck
-                                    size={18}
-                                    onClick={() =>
-                                      toggleStockStatus(
-                                        product.stock,
-                                        product._id,
-                                      )
-                                    }
-                                  />
+                                {activeMenuId === product._id && (
+                                  <div
+                                    role="menu"
+                                    className="absolute right-10 top-full z-50 mt-2 w-48
+          overflow-hidden rounded-xl border border-emerald-200
+          bg-gray-50 p-1.5 shadow-lg cursor-pointer"
+                                  >
+                                    <Link
+                                      to={`https://vexa-shop.vercel.app/products/${product.category}/${product.subCategory}/${product.slug}/${product._id}`}
+                                      target="_blank"
+                                      title="View on Store"
+                                      className="flex w-full items-center gap-3 rounded-lg
+            px-3 py-2.5 text-sm text-gray-600
+            transition hover:bg-gray-100 hover:text-gray-900"
+                                    >
+                                      <Eye size={17} />
+                                      <span>View product</span>
+                                    </Link>
+
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      className="flex w-full items-center gap-3 rounded-lg
+            px-3 py-2.5 text-sm text-orange-600
+            transition hover:bg-orange-50"
+                                      title="Manage Stock"
+                                      onClick={() =>
+                                        toggleStockStatus(
+                                          product.stock,
+                                          product._id,
+                                        )
+                                      }
+                                    >
+                                      <div
+                                        className={`rounded-xl hover:text-gray-800 hover:bg-gray-100 ${
+                                          product.stock === "out_of_stock"
+                                            ? "text-red-600"
+                                            : product.stock === "in_stock"
+                                              ? "text-blue-600"
+                                              : "text-orange-600"
+                                        }`}
+                                        title={`The Stock is ${product.stock}. Tap to change.`}
+                                      >
+                                        {product.stock === "low_stock" ||
+                                        product.stock === "out_of_stock" ? (
+                                          <PackageX size={18} />
+                                        ) : (
+                                          <PackageCheck size={18} />
+                                        )}
+                                      </div>
+                                      <span
+                                        className={`${
+                                          product.stock === "out_of_stock"
+                                            ? "text-red-600"
+                                            : product.stock === "in_stock"
+                                              ? "text-blue-600"
+                                              : "text-orange-600"
+                                        }`}
+                                      >
+                                        Manage stock
+                                      </span>
+                                    </button>
+
+                                    {/* Disable / Enable */}
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      className="flex w-full items-center gap-3 rounded-lg
+            px-3 py-2.5 text-sm text-gray-700
+            transition hover:bg-gray-100 opacity-80"
+                                      title="Disable or Enable product"
+                                    >
+                                      <Power size={17} />
+                                      <span>
+                                        {product.disabled
+                                          ? "Enable product"
+                                          : "Disable product"}
+                                      </span>
+                                    </button>
+
+                                    <div className="my-1 border-t border-gray-100" />
+
+                                    {/* Delete */}
+                                    <button
+                                      type="button"
+                                      title="Delete Product"
+                                      onClick={() =>
+                                        deleteConfirmation({
+                                          _id: product._id,
+                                          name: product.name,
+                                        })
+                                      }
+                                      className="flex w-full items-center gap-3 rounded-lg
+            px-3 py-2.5 text-sm font-medium text-red-600
+            transition hover:bg-red-50"
+                                    >
+                                      <Trash2 size={17} />
+                                      <span>Delete product</span>
+                                    </button>
+                                  </div>
                                 )}
                               </div>
-
-                              <Link
-                                to={`https://vexa-shop.vercel.app/products/${product.category}/${product.subCategory}/${product.slug}/${product._id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="View on Store"
-                                className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-all"
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                                  />
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                                  />
-                                </svg>
-                              </Link>
-
-                              {productToDelete && (
-                                <ConfirmationModal
-                                  isLoading={isPending}
-                                  title={`Delete "${productToDelete.name}"?`}
-                                  onClose={() => setProductToDelete(null)}
-                                  onConfirm={() =>
-                                    handleDelete(productToDelete._id)
-                                  }
-                                />
-                              )}
-
-                              {typeof showSuccess == "boolean" && (
-                                <FeedbackModal
-                                  onClose={() => setShowSuccess("")}
-                                  title={
-                                    showSuccess
-                                      ? "Product Deleted!"
-                                      : "Product deleting failed"
-                                  }
-                                  message={message}
-                                  autoCloseMs={1500}
-                                  showSuccess={showSuccess}
-                                />
-                              )}
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  deleteConfirmation({
-                                    _id: product._id,
-                                    name: product.name,
-                                  })
-                                }
-                                title="Delete Product"
-                                className="p-1.5 rounded-lg text-red-400 bg-red-50   transition-all"
-                              >
-                                <svg
-                                  className="w-4 h-4"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                  />
-                                </svg>
-                              </button>
                             </div>
                           </td>
                         </tr>
                       );
                     })
                   )}
+
+                  {productToDelete && (
+                    <ConfirmationModal
+                      isLoading={isPending}
+                      title={`Delete "${productToDelete.name}"?`}
+                      onClose={() => setProductToDelete(null)}
+                      onConfirm={() => handleDelete(productToDelete._id)}
+                    />
+                  )}
+                  {typeof showSuccess == "boolean" && (
+                    <FeedbackModal
+                      onClose={() => setShowSuccess("")}
+                      title={
+                        showSuccess
+                          ? "Product Deleted!"
+                          : "Product deleting failed"
+                      }
+                      message={message}
+                      autoCloseMs={1500}
+                      showSuccess={showSuccess}
+                    />
+                  )}
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div className="md:hidden flex flex-col gap-3">
-            {displayedSearchData?.data.length === 0 ? (
-              <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-400 text-xs">
-                No products found matching criteria.
-              </div>
-            ) : (
-              displayedSearchData?.data.map((product: ProductItem) => {
-                const isSelected = selectedIds.includes(product._id);
-                return (
-                  <div
-                    key={product._id}
-                    className={`bg-white border rounded-xl p-3.5 shadow-2xs space-y-3 transition-colors ${
-                      isSelected
-                        ? "border-emerald-500 bg-emerald-50/20"
-                        : "border-gray-200/80"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      {productToDelete && (
-                        <ConfirmationModal
-                          isLoading={isPending}
-                          title={`Delete "${productToDelete.name}"?`}
-                          onClose={() => setProductToDelete(null)}
-                          onConfirm={() => handleDelete(productToDelete._id)}
-                        />
-                      )}
-
-                      {typeof showSuccess == "boolean" && (
-                        <FeedbackModal
-                          onClose={() => setShowSuccess("")}
-                          title={
-                            showSuccess
-                              ? "Product Deleted!"
-                              : "Product deleting failed"
-                          }
-                          message={message}
-                          autoCloseMs={1500}
-                          showSuccess={showSuccess}
-                        />
-                      )}
-
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggleSelectOne(product._id)}
-                        className="mt-1 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
-                      />
-
-                      <img
-                        src={product.images[0] || "/placeholder.png"}
-                        alt={product.name}
-                        className="w-14 h-14 rounded-lg object-cover border border-gray-200 bg-gray-50 flex-shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-xs font-bold text-gray-900 truncate">
-                          {product.name}
-                        </h3>
-                        <div className="text-[11px] text-gray-500 capitalize mt-0.5">
-                          {product.category} • {product.subCategory}
-                        </div>
-                        <div className="text-xs font-extrabold text-gray-900 mt-1">
-                          {formatNaira(product?.price)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
-                      <div>
-                        {renderStatusBadge(
-                          product.stock,
-                          product.stockQuantity,
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/admin/products/edit/${product._id}`}
-                          onClick={(e) => {
-                            if (onEditProduct) {
-                              e.preventDefault();
-                              onEditProduct(product._id);
-                            }
-                          }}
-                          className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-3 py-1 rounded-md text-xs active:scale-95 transition-all"
-                        >
-                          <svg
-                            className="w-3.5 h-3.5"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                            />
-                          </svg>
-                          <span>Edit</span>
-                        </Link>
-
-                        <div
-                          className={`p-1.5 rounded-xl hover:text-gray-800 hover:bg-gray-100 ${
-                            product.stock === "out_of_stock"
-                              ? "text-red-600"
-                              : product.stock === "in_stock"
-                                ? "text-blue-600"
-                                : "text-orange-600"
-                          }`}
-                          title={`The Stock is ${product.stock}. Tap to change.`}
-                        >
-                          {product.stock === "low_stock" ||
-                          product.stock === "out_of_stock" ? (
-                            <PackageX
-                              size={18}
-                              onClick={() =>
-                                toggleStockStatus(product.stock, product._id)
-                              }
-                            />
-                          ) : (
-                            <PackageCheck
-                              size={18}
-                              onClick={() =>
-                                toggleStockStatus(product.stock, product._id)
-                              }
-                            />
-                          )}
-                        </div>
-
-                        <Link
-                          to={`https://vexa-shop.vercel.app/products/${product.category}/${product.subCategory}/${product.slug}/${product._id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="View on Store"
-                          className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-all"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                            />
-                          </svg>
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            deleteConfirmation({
-                              _id: product._id,
-                              name: product.name,
-                            })
-                          }
-                          className="p-1 text-gray-400 hover:text-rose-600"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* <div className="bg-white border  border-gray-200/80 rounded-xl p-3.5 sm:p-4 shadow-2xs flex items-center justify-between text-xs text-gray-600">
-        <div>
-          Showing{" "}
-          <span className="font-bold text-gray-900">
-            {paginatedProducts.length * currentPage}
-          </span>{" "}
-          of{" "}
-          <span className="font-bold text-gray-900">
-            {filteredProducts.length}
-          </span>{" "}
-          items
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            className="px-2.5 py-1.5 rounded-lg border border-gray-300 font-medium hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white"
-          >
-            Previous
-          </button>
-          <span className="px-2 font-semibold">
-            {currentPage} / {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            className="px-2.5 py-1.5 rounded-lg border border-gray-300 font-medium hover:bg-gray-50 disabled:opacity-40 disabled:hover:bg-white"
-          >
-            Next
-          </button>
-        </div>
-      </div> */}
+          <MobileProducts
+            displayedSearchData={displayedSearchData}
+            selectedIds={selectedIds}
+            setShowSuccess={setShowSuccess}
+            showSuccess={showSuccess}
+            message={message}
+            toggleSelectOne={toggleSelectOne}
+            productToDelete={productToDelete}
+            handleDelete={handleDelete}
+            setProductToDelete={setProductToDelete}
+            isPending={isPending}
+            formatNaira={formatNaira}
+            deleteConfirmation={deleteConfirmation}
+            openOptionsBtn={openOptionsBtn}
+            renderStatusBadge={renderStatusBadge}
+            onEditProduct={onEditProduct}
+            activeMenuId={activeMenuId}
+            toggleStockStatus={toggleStockStatus}
+          />
 
           {displayedSearchData?.data && displayedSearchData.data.length > 0 && (
             <div className="flex flex-col items-center gap-4 mt-10 mb-8">
@@ -1076,7 +830,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
                   return (
                     <button
                       key={page}
-                      onClick={() => setCurrentPage(page)}
+                      onClick={() => setCurrentPage(Number(page))}
                       className={` flex items-center justify-center w-10 h-10 rounded-lg text-sm cursor-pointer font-medium transition-all ${isActive ? "bg-emerald-600 text-white shadow-sm" : "bg-white border border-gray-200 text-gray-700 hover:bg-emerald-50 hover:text-emerald-600"} `}
                     >
                       {page}

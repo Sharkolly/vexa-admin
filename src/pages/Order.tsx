@@ -338,7 +338,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-19  xl:pl-70   md:pt-20    w-full xl:pr-10 space-y-6">
+    <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-19  lg:ml-54  md:pt-20  xl:pr-10 space-y-6"> 
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -447,8 +447,8 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
       {/* ========================================================= */}
       {/* 1. DESKTOP ORDERS TABLE (Visible on md: and larger)       */}
       {/* ========================================================= */}
-      <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto ">
+        <div className="overflow-x-auto lg:w-[130%] xl:w-full">  
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">

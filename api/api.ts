@@ -1,9 +1,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL:
-  // 'http://localhost:5001/api/',
- 'https://vexa-server.onrender.com/api/',
+  // baseURL: "http://localhost:5001/api/", 
+  baseURL: 'https://vexa-server.onrender.com/api/',
   withCredentials: true,
 });
 
@@ -13,9 +12,8 @@ API.interceptors.request.use(
     if (token && config.headers) config.headers.Authorization = token;
     return config;
   },
-  (err) => Promise.reject(err)
+  (err) => Promise.reject(err),
 );
-
 
 // error if response doesnt have token
 API.interceptors.response.use(
@@ -24,7 +22,7 @@ API.interceptors.response.use(
   //   if (err.response && err.response.status === 401) {
   //     window.location.href = "/login";
   //   }
-  //   return Promise.reject(err); 
+  //   return Promise.reject(err);
   // }
 );
 

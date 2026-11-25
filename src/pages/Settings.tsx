@@ -117,7 +117,7 @@ export const AdminSettings: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-15   xl:pl-70   md:pt-20    w-full xl:pr-10 space-y-6">
+    <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-15 lg:ml-54 md:pt-20 xl:pr-10 space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-5 right-5 z-50 bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 animate-bounce">

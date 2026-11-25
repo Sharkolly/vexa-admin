@@ -65,7 +65,7 @@ const VendorSidebar: React.FC<VendorSidebarProps> = ({ toggleBtn, onToggleSideba
       {/* 3. SIDEBAR (Fixed Desktop & Drawer Mobile) */}
       {/* ========================================== */}
       <aside
-        className={`fixed top-0 left-0 z-50 h-screen w-64 bg-white border-r border-gray-200 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 h-screen w-54 bg-white border-r border-gray-200 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           toggleBtn ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -79,7 +79,7 @@ const VendorSidebar: React.FC<VendorSidebarProps> = ({ toggleBtn, onToggleSideba
                    <button
             type="button"
             onClick={onToggleSidebar}
-            className="lg:hidden text-gray-400 hover:text-gray-600"
+            className="xl:hidden text-gray-400 hover:text-gray-600"
           >
             <X size={20} />
           </button>
@@ -108,7 +108,7 @@ const VendorSidebar: React.FC<VendorSidebarProps> = ({ toggleBtn, onToggleSideba
                     to={item.to}
                     onClick={onToggleSidebar}
                     className={({ isActive }) =>
-                      `text-[13px] uppercase tracking-wider flex items-center gap-3 px-3.5 py-3 rounded-lg font-semibold transition-all ${
+                      `text-[13px] uppercase tracking-wider flex items-center gap-3 px- py-3 rounded-lg font-semibold transition-all ${
                         isActive
                           ? "bg-emerald-50 border-r-4 border-emerald-700 text-emerald-700"
                           : "text-slate-500 hover:bg-gray-100 hover:text-slate-800"
