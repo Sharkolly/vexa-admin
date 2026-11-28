@@ -2,19 +2,19 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api/api";
-import Loader from "./Loader";
+import Loader from "./Loader"
 
 const RedirectRoute = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const navigate = useNavigate();  
 
   useEffect(() => {
+
     const checkIfLoggedIn = async () => {
       try {
         const res = await API.get("/admin/token-verify", {
           withCredentials: true,
         });
-
         if (res.status === 201) {
           navigate("/product-form");
         }
@@ -27,7 +27,7 @@ const RedirectRoute = ({ children }: { children: React.ReactNode }) => {
     };
 
     checkIfLoggedIn();
-  }, [navigate]);
+  }, [navigate, ]);
 
   if (loading) {
     return <Loader />;

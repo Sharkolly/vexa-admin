@@ -73,15 +73,20 @@ const SignUp = () => {
         setUserBankName(data?.data?.data?.account_name);
       } catch (error) {
         if (axios.isAxiosError(error)) {
-          toast.error(error.response?.data?.success == false ? "Bank details not found, check your credentials well" : '', {
-             style: {
-    minWidth: "350px",
-    maxWidth: "500px",
-    padding: "16px 20px",
-    backgroundColor: 'red',
-    color: 'white' 
-  },
-          }); 
+          toast.error(
+            error.response?.data?.success == false
+              ? "Bank details not found, check your credentials well"
+              : "",
+            {
+              style: {
+                minWidth: "350px",
+                maxWidth: "500px",
+                padding: "16px 20px",
+                backgroundColor: "red",
+                color: "white",
+              },
+            },
+          );
         }
       } finally {
         setIsFetchingBankDetails(false);
@@ -213,6 +218,7 @@ const SignUp = () => {
     setIsFetching(true);
     setMessage("");
     setIsError(false);
+
 
     try {
       const { data } = await API.post(
@@ -768,7 +774,7 @@ const SignUp = () => {
                       type="button"
                       disabled={isFetchingBankDetails}
                       onClick={handleNextStep}
-                      className={` ${isFetchingBankDetails ? 'bg-emerald-400 opacity-50 ' : ''} w-2/3 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs tracking-wider uppercase shadow-md shadow-emerald-600/20 active:scale-[0.99] transition-all`}
+                      className={` ${isFetchingBankDetails ? "bg-emerald-400 opacity-50 " : ""} w-2/3 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs tracking-wider uppercase shadow-md shadow-emerald-600/20 active:scale-[0.99] transition-all`}
                     >
                       Proceed to Security &rarr;
                     </button>

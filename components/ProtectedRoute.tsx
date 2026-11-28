@@ -3,13 +3,20 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api/api";
 import { useLocation } from "react-router-dom";
+// import { useAuthContextStore } from "../store/useAuthContext";
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  // const { user } = useAuthContextStore();
 
   useEffect(() => {
+    // if (user == null) {
+    //   localStorage.removeItem("token");
+    //   window.location.href = "/login";
+    // }
+
     const checkToken = async () => {
       try {
         const res = await API.get("/admin/token-verify", {
@@ -34,7 +41,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   }, [navigate]);
 
   // if (loading) {
-  if (loading) return
+  if (loading) return;
   //   return (
   //     <div className="fixed top-0 left-0 w-full h-[95vh] bg-white flex justify-center items-center z-150">
   //       <img

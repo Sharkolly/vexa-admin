@@ -36,29 +36,21 @@ const RightAside = ({
 
   const categoryOnChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newCat = e.target.value;
-    console.log(newCat);
-    // setSelectedCategory(newCat);
 
     setProduct((prev) => ({
       ...prev,
       category: newCat,
     }));
-    console.log(product);
   };
   const subCategoryOnChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newSub = e.target.value;
-    console.log(newSub);
-    // setSelectedSub(newSub);
-
     setProduct((prev) => ({
       ...prev,
       subCategory: newSub,
     }));
-
-    console.log(product);
   };
 
-  // };
+  const newCategory = [...new Set(categories_and_subCategories?.categories ?? [])];
 
   return (
     <div className="flex flex-col gap-6">
@@ -81,7 +73,7 @@ const RightAside = ({
               Category <span className="text-rose-500">*</span>
             </label>
             <select
-              className="w-full bg-gray-50/50 border border-gray-200 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 outline-none text-slate-900 text-sm rounded-xl font-medium p-3.5 transition-all cursor-pointer"
+              className="w-full bg-gray-50/50 border border-gray-200 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 outline-none text-slate-900 text-sm rounded-xl font-medium p-3.5 transition-all cursor-pointer capitalize"
               value={product.category}
               // value={product.category}
               name="category"
@@ -98,7 +90,7 @@ const RightAside = ({
               <option value="" className="lowercase hidden" disabled>
                 Select a category
               </option>
-              {categories_and_subCategories?.categories?.map(
+              {newCategory.map(
                 (category: string) => (
                   <option
                     key={category}
@@ -117,7 +109,7 @@ const RightAside = ({
               Sub Category <span className="text-rose-500">*</span>
             </label>
             <select
-              className="w-full bg-gray-50/50 border border-gray-200 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 outline-none text-slate-900 text-sm rounded-xl font-medium p-3.5 transition-all cursor-pointer"
+              className="w-full bg-gray-50/50 border border-gray-200 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 outline-none text-slate-900 text-sm rounded-xl font-medium p-3.5 transition-all cursor-pointer capitalize "
               value={product.subCategory}
               name="subCategory"
               onChange={(e) => {

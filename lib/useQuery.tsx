@@ -31,7 +31,7 @@ export const useQueryUserFunction = () => {
       } catch (error) {
         if (error) {
           const axiosError = error as AxiosError<{ message?: string }>;
-          return axiosError;
+          return axiosError.message;
         }
       }
     },

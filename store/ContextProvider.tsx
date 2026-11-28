@@ -1,4 +1,4 @@
-import { useState } from "react";
+import {  useState } from "react";
 import Loader from "../components/Loader";
 import { useQueryUserFunction } from "../lib/useQuery";
 import { UserAuthContext } from "./Context";
@@ -44,7 +44,7 @@ const Context = ({ children }: { children: React.ReactNode }) => {
         setFirstName,
         // fullName,
         // setFullName,
-        lastName, 
+        lastName,
         setLastName,
         emailOnChange,
         passwordOnChange,
@@ -52,7 +52,6 @@ const Context = ({ children }: { children: React.ReactNode }) => {
         lastNameOnChange,
         // fullNameOnChange,
         refetch,
-      
       }}
     >
       {children}
