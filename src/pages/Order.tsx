@@ -361,7 +361,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-3 lg:grid-cols-4  gap-3 sm:gap-4">
+      <div className="grid max-md:grid-cols-2 grid-cols-3 lg:grid-cols-4  gap-3 sm:gap-4">
         <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
           <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
             Total Revenue
