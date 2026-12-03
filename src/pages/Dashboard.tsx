@@ -932,7 +932,7 @@ export const FexaVendorDashboard: React.FC<FexaVendorDashboardProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {visibleOrders.slice(-6).map((ord) => {
+                    {visibleOrders.slice(6).map((ord) => {
                       const units = sumOrderItemsQuantity(ord);
                       return (
                         <tr
