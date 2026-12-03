@@ -11,7 +11,7 @@ import { Toaster } from 'react-hot-toast';
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const SignUp = lazy(() => import("./pages/auth/SignUp"));
 const NotFound = lazy(() => import("./pages/404"));
-// const VendorDashboard = lazy(() => import("./pages/Dashboard"));
+const VendorDashboard = lazy(() => import("./pages/Dashboard"));
 const Layout = lazy(() => import("../components/ui/Layout"));
 const ProductForm = lazy(() => import("./pages/AddProductPage"));
 // const EditProduct = lazy(() => import("../components/ui/EditForm"));
@@ -59,8 +59,8 @@ function App() {
             index
             element={
               <ProtectedRoute>
-                {/* <VendorDashboard /> */}
-                <VendorComingSoon />
+                <VendorDashboard />
+                {/* <VendorComingSoon /> */}
               </ProtectedRoute>
             }
           />
@@ -68,8 +68,8 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <VendorComingSoon />
-                {/* <VendorDashboard /> */}
+                {/* <VendorComingSoon /> */}
+                <VendorDashboard />
               </ProtectedRoute>
             }
           />

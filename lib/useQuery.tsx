@@ -64,11 +64,11 @@ export const useVendorProduct = (product: string | undefined, page: number) => {
 };
 
 export const useQueryProduct = (url: string) => {
-  const { data, error, isLoading, refetch, isError } = useQuery({
+  const { data, error, isLoading, refetch, isError, isFetching } = useQuery({
     queryKey: ["products", url],
     queryFn: getRequest,
   });
-  return { data, error, isLoading, refetch, isError };
+  return { data, error, isLoading, refetch, isError, isFetching };
 };
 // // get single product
 // export const useQueryAllProduct = (url: string) => {
