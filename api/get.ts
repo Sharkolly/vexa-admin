@@ -55,8 +55,7 @@ export const fetchProductsByCategory = async (
   product: string = '',
   page: number
 ) => { 
-  console.log(product) 
-  const endpoint = `/admin/products?product=${(
+  const endpoint = `/products?product=${(
     product ?? ""
   ).toLowerCase()}&page=${page}&limit=4`;
   // const endpoint = `/admin/product`;

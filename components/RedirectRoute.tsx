@@ -12,7 +12,7 @@ const RedirectRoute = ({ children }: { children: React.ReactNode }) => {
 
     const checkIfLoggedIn = async () => {
       try {
-        const res = await API.get("/admin/token-verify", {
+        const res = await API.get("/token-verify", {
           withCredentials: true,
         });
         if (res.status === 201) {

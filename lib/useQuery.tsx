@@ -20,10 +20,10 @@ export const useQueryUserFunction = () => {
   const enabled = !disabledRoutes.includes(pathname);
 
   const { data, error, isLoading, refetch } = useQuery({
-    queryKey: ["admin"],
+    queryKey: ["vendor"],
     queryFn: async () => {
       try {
-        const response = await API.get("/admin", {
+        const response = await API.get("/", {
           withCredentials: true,
           headers: { "Cache-Control": "no-cache" },
         });
@@ -64,11 +64,11 @@ export const useVendorProduct = (product: string | undefined, page: number) => {
 };
 
 export const useQueryProduct = (url: string) => {
-  const { data, error, isLoading, refetch } = useQuery({
+  const { data, error, isLoading, refetch, isError } = useQuery({
     queryKey: ["products", url],
     queryFn: getRequest,
   });
-  return { data, error, isLoading, refetch };
+  return { data, error, isLoading, refetch, isError };
 };
 // // get single product
 // export const useQueryAllProduct = (url: string) => {

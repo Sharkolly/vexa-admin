@@ -19,7 +19,7 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
     const checkToken = async () => {
       try {
-        const res = await API.get("/admin/token-verify", {
+        const res = await API.get("/token-verify", {
           withCredentials: true,
         });
 

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { useQueryProduct } from "../../lib/useQuery";
 
 // Types
 export type OrderStatus =
@@ -42,167 +43,151 @@ interface AdminOrderListProps {
   onStatusChange?: (orderId: string, newStatus: OrderStatus) => void;
 }
 
-// Mock Data
-const DEFAULT_ORDERS: Order[] = [
-  {
-    _id: "ord_1001",
-    orderNumber: "VEX-2026-8801",
-    customerName: "Chidi Nnamdi",
-    customerEmail: "chidi.n@gmail.com",
-    customerPhone: "+234 803 123 4567",
-    totalAmount: 295000,
-    paymentStatus: "paid",
-    paymentMethod: "Paystack (Card)",
-    orderStatus: "processing",
-    trackingNumber: "TRK-99201-NG",
-    createdAt: "2026-08-04T10:30:00Z",
+// Helper to normalize either pre-serialized vendor orders or raw Mongoose Order documents
+function asRecord(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+function normalizeOrderFromBackend(raw: unknown): Order {
+  const order = asRecord(raw) ?? {};
+  const delivery = asRecord(order.deliveryDetails) ?? {};
+  const rawItems: unknown[] = Array.isArray(order.items) ? order.items : [];
+
+  const items: OrderItem[] = rawItems.map((rawItem, idx) => {
+    const item = asRecord(rawItem) ?? {};
+    const productValue = item.product;
+    const populatedProduct = asRecord(productValue);
+
+    const image =
+      typeof item.image === "string"
+        ? item.image
+        : Array.isArray(populatedProduct?.images) && populatedProduct.images[0]
+          ? String(populatedProduct.images[0])
+          : typeof populatedProduct?.image === "string"
+            ? populatedProduct.image
+            : "";
+
+    return {
+      id: String(
+        item.id ??
+          populatedProduct?._id ??
+          productValue ??
+          item._id ??
+          `item_${idx}`,
+      ),
+      name: String(item.name ?? populatedProduct?.name ?? "Product"),
+      quantity: Number(item.quantity ?? 1),
+      price: Number(item.price ?? 0),
+      image,
+    };
+  });
+
+  const computedTotal =
+    typeof order.totalAmount === "number"
+      ? order.totalAmount
+      : typeof order.total === "number"
+        ? order.total
+        : items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+  const rawPaymentStatus = String(
+    order.paymentStatus ?? "unpaid",
+  ).toLowerCase();
+  const paymentStatus: PaymentStatus =
+    rawPaymentStatus === "paid"
+      ? "paid"
+      : rawPaymentStatus === "refunded"
+        ? "refunded"
+        : "unpaid";
+
+  const rawOrderStatus = String(order.orderStatus ?? "pending").toLowerCase();
+  const orderStatus: OrderStatus =
+    rawOrderStatus === "processing" ||
+    rawOrderStatus === "shipped" ||
+    rawOrderStatus === "delivered" ||
+    rawOrderStatus === "cancelled"
+      ? rawOrderStatus
+      : "pending";
+
+  return {
+    _id: String(order._id ?? ""),
+    orderNumber: String(
+      order.orderNumber ??
+        order.paymentReference ??
+        `FEX-${String(order._id ?? "")
+          .slice(-6)
+          .toUpperCase()}`,
+    ),
+    customerName: String(order.customerName ?? delivery.fullName ?? "Customer"),
+    customerEmail: String(order.customerEmail ?? delivery.email ?? ""),
+    customerPhone: String(order.customerPhone ?? delivery.phone ?? ""),
+    items,
+    totalAmount: computedTotal,
+    paymentStatus,
+    paymentMethod: String(
+      order.paymentMethod ??
+        (order.paymentReference ? "Paystack" : "Pending Checkout"),
+    ),
+    orderStatus,
     shippingAddress: {
-      street: "14 Admiralty Way, Lekki Phase 1",
-      city: "Lagos",
-      state: "Lagos State",
+      street: String(
+        asRecord(order.shippingAddress)?.street ?? delivery.address ?? "",
+      ),
+      city: String(
+        asRecord(order.shippingAddress)?.city ?? delivery.city ?? "",
+      ),
+      state: String(
+        asRecord(order.shippingAddress)?.state ?? delivery.state ?? "",
+      ),
     },
-    items: [
-      {
-        id: "prod_1",
-        name: "Dell Latitude 7470 (Touchscreen)",
-        quantity: 1,
-        price: 295000,
-        image:
-          "https://res.cloudinary.com/daqmey5dq/image/upload/v1785819003/products/images/ubklgkvnjpljzmr2kpmk.jpg",
-      },
-    ],
-  },
-  {
-    _id: "ord_1002",
-    orderNumber: "VEX-2026-8802",
-    customerName: "Amina Bello",
-    customerEmail: "amina.bello@yahoo.com",
-    customerPhone: "+234 812 987 6543",
-    totalAmount: 1850000,
-    paymentStatus: "paid",
-    paymentMethod: "Bank Transfer",
-    orderStatus: "shipped",
-    trackingNumber: "GIG-8839201",
-    createdAt: "2026-08-03T15:15:00Z",
-    shippingAddress: {
-      street: "22 Ahmadu Bello Way, Wuse 2",
-      city: "Abuja",
-      state: "FCT",
-    },
-    items: [
-      {
-        id: "prod_2",
-        name: "Apple MacBook Pro 16-inch M2 Max",
-        quantity: 1,
-        price: 1850000,
-        image:
-          "https://res.cloudinary.com/daqmey5dq/image/upload/v1785819418/products/images/fwupkucxwqarxuglhltt.jpg",
-      },
-    ],
-  },
-  {
-    _id: "ord_1003",
-    orderNumber: "VEX-2026-8803",
-    customerName: "Oluwaseun Adebayo",
-    customerEmail: "seun.adebayo@outlook.com",
-    customerPhone: "+234 705 444 1122",
-    totalAmount: 1350000,
-    paymentStatus: "unpaid",
-    paymentMethod: "Pay on Delivery",
-    orderStatus: "pending",
-    createdAt: "2026-08-05T08:00:00Z",
-    shippingAddress: {
-      street: "5 Ring Road, Challenge",
-      city: "Ibadan",
-      state: "Oyo State",
-    },
-    items: [
-      {
-        id: "prod_4",
-        name: "Samsung Galaxy S24 Ultra 512GB",
-        quantity: 1,
-        price: 1350000,
-        image:
-          "https://res.cloudinary.com/daqmey5dq/image/upload/v1785819419/products/images/pg0b6yrcfgl3qeescdi2.jpg",
-      },
-    ],
-  },
-  {
-    _id: "ord_1004",
-    orderNumber: "VEX-2026-8804",
-    customerName: "Grace Okon",
-    customerEmail: "grace.o@gmail.com",
-    customerPhone: "+234 809 333 7788",
-    totalAmount: 240000,
-    paymentStatus: "paid",
-    paymentMethod: "Paystack (Card)",
-    orderStatus: "delivered",
-    trackingNumber: "DHL-0012938",
-    createdAt: "2026-08-01T11:45:00Z",
-    shippingAddress: {
-      street: "10 Marian Road",
-      city: "Calabar",
-      state: "Cross River",
-    },
-    items: [
-      {
-        id: "prod_3",
-        name: "HP EliteBook 840 G5 Core i5",
-        quantity: 1,
-        price: 240000,
-        image:
-          "https://res.cloudinary.com/daqmey5dq/image/upload/v1785819419/products/images/hs2xcxfymqxavrcahxwg.jpg",
-      },
-    ],
-  },
-  {
-    _id: "ord_1005",
-    orderNumber: "VEX-2026-8805",
-    customerName: "Emeka Okeke",
-    customerEmail: "emeka.okeke@gmail.com",
-    customerPhone: "+234 814 222 0011",
-    totalAmount: 480000,
-    paymentStatus: "refunded",
-    paymentMethod: "Paystack (Card)",
-    orderStatus: "cancelled",
-    createdAt: "2026-07-29T14:20:00Z",
-    shippingAddress: {
-      street: "80 Ogui Road",
-      city: "Enugu",
-      state: "Enugu State",
-    },
-    items: [
-      {
-        id: "prod_3",
-        name: "HP EliteBook 840 G5 Core i5",
-        quantity: 2,
-        price: 240000,
-        image:
-          "https://res.cloudinary.com/daqmey5dq/image/upload/v1785819419/products/images/hs2xcxfymqxavrcahxwg.jpg",
-      },
-    ],
-  },
-];
+    trackingNumber: order.trackingNumber
+      ? String(order.trackingNumber)
+      : undefined,
+    createdAt: order.createdAt
+      ? new Date(String(order.createdAt)).toISOString()
+      : new Date().toISOString(),
+  };
+}
 
 export const AdminOrderList: React.FC<AdminOrderListProps> = ({
-  initialOrders = DEFAULT_ORDERS,
+  initialOrders,
   onStatusChange,
 }) => {
+  const { data, isLoading, isError } = useQueryProduct("/orders");
+
+  const fetchedOrders = useMemo(() => {
+    const rawList = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.orders)
+        ? data.orders
+        : [];
+    return rawList.map(normalizeOrderFromBackend);
+  }, [data]);
+
   // --- States ---
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const sourceOrders = initialOrders ?? fetchedOrders;
+  const [statusOverrides, setStatusOverrides] = useState<
+    Record<string, OrderStatus>
+  >({});
+  const orders = useMemo(
+    () =>
+      sourceOrders.map((order: Order) =>
+        statusOverrides[order._id]
+          ? { ...order, orderStatus: statusOverrides[order._id] }
+          : order,
+      ),
+    [sourceOrders, statusOverrides],
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 8;
+  const itemsPerPage = 10 ; 
 
   // --- Handlers ---
   const handleUpdateStatus = (orderId: string, newStatus: OrderStatus) => {
-    setOrders((prev) =>
-      prev.map((ord) =>
-        ord._id === orderId ? { ...ord, orderStatus: newStatus } : ord,
-      ),
-    );
+    setStatusOverrides((prev) => ({ ...prev, [orderId]: newStatus }));
     if (selectedOrder && selectedOrder._id === orderId) {
       setSelectedOrder((prev) =>
         prev ? { ...prev, orderStatus: newStatus } : null,
@@ -235,7 +220,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
 
   // --- Filtering ---
   const filteredOrders = useMemo(() => {
-    return orders.filter((ord) => {
+    return orders.filter((ord: Order) => {
       const matchesSearch =
         ord.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
         ord.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -248,6 +233,22 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
     });
   }, [orders, searchTerm, statusFilter]);
 
+  const getSuccessfulPayment = orders.filter(
+    (order: Order) => order.paymentStatus === "paid",
+  );
+  // const getPendingDeliveryOrder = orders.filter((order: Order) => order.orderStatus === 'pending')
+  const getRefundedPayment = orders.filter((order: Order) => order.paymentStatus === 'refunded' || order.orderStatus === 'cancelled' )
+  // const getFailedPayment = orders.filter((order: Order) => order.paymentStatus === 'unpaid')
+
+  const totalQuantitySold = orders
+    .filter((order: Order) => order.paymentStatus === "paid")
+    .map((order: Order) => {
+      return order.items.reduce(
+        (sum: number, item: OrderItem) => sum + item.quantity,
+        0,
+      );
+    })
+    .reduce((sum: number, item: number) => sum + (Number(item) || 0), 0);
   // --- Pagination ---
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage) || 1;
   const paginatedOrders = useMemo(() => {
@@ -258,15 +259,17 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
   // --- Stats Calculation ---
   const stats = useMemo(() => {
     const totalRevenue = orders
-      .filter((o) => o.paymentStatus === "paid")
-      .reduce((sum, o) => sum + o.totalAmount, 0);
+      .filter((o: Order) => o.paymentStatus === "paid")
+      .reduce((sum: number, o: Order) => sum + o.totalAmount, 0);
 
     return {
       total: orders.length,
-      pending: orders.filter((o) => o.orderStatus === "pending").length,
-      processing: orders.filter((o) => o.orderStatus === "processing").length,
-      shipped: orders.filter((o) => o.orderStatus === "shipped").length,
-      delivered: orders.filter((o) => o.orderStatus === "delivered").length,
+      pending: orders.filter((o: Order) => o.orderStatus === "pending").length,
+      processing: orders.filter((o: Order) => o.orderStatus === "processing")
+        .length,
+      shipped: orders.filter((o: Order) => o.orderStatus === "shipped").length,
+      delivered: orders.filter((o: Order) => o.orderStatus === "delivered")
+        .length,
       revenue: totalRevenue,
     };
   }, [orders]);
@@ -338,7 +341,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 p-4  max-md:pt-19  lg:ml-54  md:pt-20  xl:pr-10 space-y-6"> 
+    <div className="min-h-screen overflow-x-hidde bg-gray-50/50 p-4  max-md:pt-19  lg:ml-64 xl:ml-54 md:pt-20  xl:pr-10 space-y-6">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -358,7 +361,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-3 lg:grid-cols-4  gap-3 sm:gap-4">
         <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
           <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
             Total Revenue
@@ -368,6 +371,47 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
           </p>
         </div>
         <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+            Net Payout
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">
+            {formatNaira(stats.revenue * 0.9)}
+          </p>
+        </div>
+        <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-slate-900  uppercase tracking-wider">
+            Total Orders
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-indigo-700  mt-1">
+            {filteredOrders.length}
+          </p>
+        </div>
+        <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider">
+            Successful Payment Orders
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-emerald-800 mt-1">
+            {getSuccessfulPayment.length}
+          </p>
+        </div>
+        <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-blue-500 uppercase tracking-wider">
+            Total Units Sold
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-blue-600 mt-1">
+            {totalQuantitySold} 
+          </p>
+        </div>
+        <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-yellow-600 uppercase tracking-wider">
+            Cancelled / Refunded Orders
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-yellow-700 mt-1">
+            {getRefundedPayment.length}  
+          </p>
+        </div>
+
+        {/* <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
           <p className="text-[11px] font-semibold text-amber-600 uppercase tracking-wider">
             Pending Action
           </p>
@@ -382,12 +426,20 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
           <p className="text-lg sm:text-2xl font-bold text-indigo-700 mt-1">
             {stats.shipped}
           </p>
+        </div> */}
+        <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
+          <p className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">
+            Commision in (%)
+          </p>
+          <p className="text-lg sm:text-2xl font-bold text-amber-800 mt-1">
+            10%
+          </p>
         </div>
         <div className="bg-white border border-gray-200/80 p-3.5 sm:p-4 rounded-xl shadow-2xs">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">
+          <p className="text-[11px] font-semibold text-teal-700 uppercase tracking-wider">
             Completed
           </p>
-          <p className="text-lg sm:text-2xl font-bold text-emerald-700 mt-1">
+          <p className="text-lg sm:text-2xl font-bold text-teal-800 mt-1">
             {stats.delivered}
           </p>
         </div>
@@ -400,7 +452,10 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
           <input
             type="text"
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search by Order ID, customer name, or email..."
             className="w-full bg-gray-50 border border-gray-300 rounded-lg py-2 pl-9 pr-8 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
           />
@@ -431,7 +486,10 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
         <div className="flex items-center gap-2">
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
             className="bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 focus:outline-none focus:border-blue-600 w-full sm:w-auto"
           >
             <option value="all">All Order Statuses</option>
@@ -444,11 +502,9 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
         </div>
       </div>
 
-      {/* ========================================================= */}
       {/* 1. DESKTOP ORDERS TABLE (Visible on md: and larger)       */}
-      {/* ========================================================= */}
       <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto ">
-        <div className="overflow-x-auto lg:w-[130%] xl:w-full">  
+        <div className="overflow-x-aut  md:w-[150%]  xl:w-[120%] 2xl:w-[100%] ">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
@@ -456,20 +512,35 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
                 <th className="py-3 px-4">Customer</th>
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Total</th>
-                <th className="py-3 px-4">Payment</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">My Pay</th>
+                <th className="py-3 px-4 max-lg:hidde">Payment</th>
+                <th className="py-3 px-4">Delivery Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-xs text-gray-700">
-              {paginatedOrders.length === 0 ? (
+              {isLoading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400">
-                    No orders match the current filter criteria.
+                    Loading orders...
+                  </td>
+                </tr>
+              ) : isError ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-rose-600">
+                    Failed to load orders. Please try again.
+                  </td>
+                </tr>
+              ) : paginatedOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-gray-400">
+                    {orders.length === 0
+                      ? "No orders found yet."
+                      : "No orders match the current filter criteria."}
                   </td>
                 </tr>
               ) : (
-                paginatedOrders.map((order) => (
+                paginatedOrders.map((order: Order) => (
                   <tr
                     key={order._id}
                     className="hover:bg-gray-50/60 transition-colors"
@@ -502,9 +573,13 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
                     <td className="py-3 px-4 font-bold text-gray-900">
                       {formatNaira(order.totalAmount)}
                     </td>
+                    {/* Amount */}
+                    <td className="py-3 px-4 font-bold text-gray-900">
+                      {formatNaira(order.totalAmount * 0.9)}
+                    </td>
 
                     {/* Payment Badge & Method */}
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 max-lg:hidde">
                       <div className="space-y-1">
                         {renderPaymentStatusBadge(order.paymentStatus)}
                         <div className="text-[10px] text-gray-400">
@@ -557,16 +632,24 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
         </div>
       </div>
 
-      {/* ========================================================= */}
       {/* 2. MOBILE ORDERS CARDS (Visible on < md screens)          */}
-      {/* ========================================================= */}
       <div className="md:hidden flex flex-col gap-3">
-        {paginatedOrders.length === 0 ? (
+        {isLoading ? (
           <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-400 text-xs">
-            No orders match the current filter criteria.
+            Loading orders...
+          </div>
+        ) : isError ? (
+          <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-rose-600 text-xs">
+            Failed to load orders. Please try again.
+          </div>
+        ) : paginatedOrders.length === 0 ? (
+          <div className="bg-white border border-gray-200 rounded-xl p-8 text-center text-gray-400 text-xs">
+            {orders.length === 0
+              ? "No orders found yet."
+              : "No orders match the current filter criteria."}
           </div>
         ) : (
-          paginatedOrders.map((order) => (
+          paginatedOrders.map((order: Order) => (
             <div
               key={order._id}
               className="bg-white border border-gray-200/80 rounded-xl p-3.5 shadow-2xs space-y-3"
@@ -610,7 +693,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
       </div>
 
       {/* Pagination Controls */}
-      <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 sm:p-4 shadow-2xs flex items-center justify-between text-xs text-gray-600">
+      <div className="bg-white  border border-gray-200/80 rounded-xl p-3.5 sm:p-4 shadow-2xs flex items-center justify-between text-xs text-gray-600">
         <div>
           Showing{" "}
           <span className="font-bold text-gray-900">
@@ -646,9 +729,7 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
         </div>
       </div>
 
-      {/* ========================================================= */}
       {/* 3. ORDER DETAIL SLIDE-OVER MODAL                          */}
-      {/* ========================================================= */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex justify-end bg-gray-900/50 backdrop-blur-xs transition-opacity">
           <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-4 sm:p-6 space-y-6">
@@ -706,11 +787,17 @@ export const AdminOrderList: React.FC<AdminOrderListProps> = ({
                 <div className="divide-y divide-gray-100 border border-gray-200/80 rounded-xl overflow-hidden bg-white">
                   {selectedOrder.items.map((item) => (
                     <div key={item.id} className="p-3 flex items-center gap-3">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-12 h-12 rounded-lg object-cover border border-gray-100 bg-gray-50"
-                      />
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-12 h-12 rounded-lg object-cover border border-gray-100 bg-gray-50"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-lg border border-gray-100 bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-400">
+                          IMG
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-semibold text-gray-900 truncate">
                           {item.name}

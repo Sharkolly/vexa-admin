@@ -149,7 +149,7 @@ export const AdminVendorProfile: React.FC = () => {
 
               <div className="space-y-4.5 pb-1  ">
                 <div className="flex items-center justify-center sm:justify-start pt-6 gap-2">
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight capitalize ">
                     {user?.businessName}
                   </h1>
                   {user?.email && (

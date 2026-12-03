@@ -9,7 +9,9 @@ const Layout = () => {
     <div className="min-h-screen bg-gray-50">
       <Sidebar toggleBtn={toggleBtn}  onToggleSidebar={() => setToggleBtn(!toggleBtn)}/>
       <Nav onToggleSidebar={() => setToggleBtn(!toggleBtn)} />
-      <Outlet />
+      <div className="xl:ml-12">
+        <Outlet />
+      </div>
     </div>
   );
 };

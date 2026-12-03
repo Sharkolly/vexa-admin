@@ -87,7 +87,7 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
     async (searchQuery: string) => {
       try {
         const res = await API(
-          `/admin/products?product=${searchQuery}&page=${currentPage}&limit=4`,
+          `/products?product=${searchQuery}&page=${currentPage}&limit=4`,
         );
         console.log(searchQuery);
         setSearchData(res.data || []);
@@ -298,7 +298,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
           <Loader />
         </div>
       ) : (
-        <div className="min-h-screen lg:ml-54 bg-gray-50/50 p-4  max-md:pt-19 md:pt-20  xl:pr-10 space-y-6">
+        <div className="min-h-screen lg:ml-64 xl:ml-54 bg-gray-50/50 p-4  max-md:pt-19 md:pt-20  xl:pr-10 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">

@@ -32,7 +32,7 @@ const SignIn = () => {
 
     try {
       const { data } = await API.post(
-        "/admin/login",
+        "/login",
         { email, password },
         { withCredentials: true }
       );

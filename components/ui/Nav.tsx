@@ -20,7 +20,7 @@ const VendorNavbar: React.FC<VendorNavbarProps> = ({
     refetch();
   }, []);
   return (
-    <header className="fixed top-0 right-0 left-0 lg:left-54  h-16 bg-white/95 backdrop-blur-xs border-b border-gray-200/80 flex items-center justify-between px-4 sm:px-6 z-30 transition-all">
+    <header className="fixed max-md:hidden top-0 right-0 left-0 lg:left-64  h-16 bg-white/95 backdrop-blur-xs border-b border-gray-200/80 flex items-center justify-between px-4 sm:px-6 z-30 transition-all">
       <div className="flex items-center gap-2.5 sm:gap-4 flex-1 max-w-xl">
         <button
           type="button"

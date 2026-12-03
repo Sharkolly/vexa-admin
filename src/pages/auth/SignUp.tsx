@@ -29,8 +29,8 @@ const SignUp = () => {
   } = useAuthContextStore();
 
   const { data: availableCategories, isLoading: isLoadingAvailableCategories } =
-    useQueryProduct("/admin/available-subcategories");
-  const { data } = useQueryProduct("/admin/get-all-banks");
+    useQueryProduct("/available-subcategories");
+  const { data } = useQueryProduct("/get-all-banks");
 
   const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
   const allBanks = data?.data?.data || [];
@@ -66,7 +66,7 @@ const SignUp = () => {
     ) => {
       try {
         setIsFetchingBankDetails(true);
-        const { data } = await API.post(`/admin/get-user-bank-name`, {
+        const { data } = await API.post(`/get-user-bank-name`, {
           accountNumber,
           bankCode,
         });
@@ -222,7 +222,7 @@ const SignUp = () => {
 
     try {
       const { data } = await API.post(
-        "/admin/signup",
+        "/signup",
         {
           email,
           password,

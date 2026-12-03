@@ -11,12 +11,12 @@ import { Toaster } from 'react-hot-toast';
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const SignUp = lazy(() => import("./pages/auth/SignUp"));
 const NotFound = lazy(() => import("./pages/404"));
-const VendorDashboard = lazy(() => import("./pages/Dashboard"));
+// const VendorDashboard = lazy(() => import("./pages/Dashboard"));
 const Layout = lazy(() => import("../components/ui/Layout"));
 const ProductForm = lazy(() => import("./pages/AddProductPage"));
 // const EditProduct = lazy(() => import("../components/ui/EditForm"));
 const Order = lazy(() => import("./pages/Order"));
-const Settings = lazy(() => import("./pages/Settings"));
+// const Settings = lazy(() => import("./pages/Settings"));
 const Products = lazy(() => import("./pages/Products"));
 const LayoutNoFooter = lazy(() => import("../components/ui/LayoutNoFooter"));
 const ForgotPassword = lazy(() => import("./pages/auth/forgot-password"));
@@ -24,6 +24,7 @@ const ProtectedRoute = lazy(() => import("../components/ProtectedRoute"));
 const RedirectRoute = lazy(() => import("../components/RedirectRoute"));
 const AdminVendorProfile = lazy(() => import("./pages/Profile"));
 import Loader from "../components/Loader";
+import VendorComingSoon from "./pages/ComingSoon";
 
 function App() {
   const router = createBrowserRouter(
@@ -58,7 +59,8 @@ function App() {
             index
             element={
               <ProtectedRoute>
-                <VendorDashboard />
+                {/* <VendorDashboard /> */}
+                <VendorComingSoon />
               </ProtectedRoute>
             }
           />
@@ -66,7 +68,8 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <VendorDashboard />
+                <VendorComingSoon />
+                {/* <VendorDashboard /> */}
               </ProtectedRoute>
             }
           />
@@ -106,7 +109,8 @@ function App() {
             path="/settings"
             element={
               <ProtectedRoute>
-                <Settings />
+                <VendorComingSoon />
+                {/* <Settings /> */}
               </ProtectedRoute>
             }
           />
@@ -114,6 +118,7 @@ function App() {
             path="/order"
             element={
               <ProtectedRoute>
+                {/* <VendorComingSoon /> */}
                 <Order />
               </ProtectedRoute>
             }
@@ -126,7 +131,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/" element={<VendorDashboard />} />
+          {/* <Route path="/" element={<VendorDashboard />} /> */}
 
           <Route path="*" element={<NotFound />} />
         </Route>

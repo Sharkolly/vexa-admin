@@ -166,7 +166,7 @@ subCategory: '',
       //  }
 
       await mutateAsync(
-        { url: "/admin/product", formData },
+        { url: "/product", formData },
         {
           onError: (error) => {
             const err = error as AxiosError<{
