@@ -10,6 +10,7 @@ import { fetchProductsByCategory, getRequest } from "../api/get";
 
 import { AxiosError } from "axios";
 import API from "../api/api";
+import { toast } from "react-hot-toast";
 // import Swal from "sweetalert2";
 
 export const useQueryUserFunction = () => {
@@ -31,6 +32,12 @@ export const useQueryUserFunction = () => {
       } catch (error) {
         if (error) {
           const axiosError = error as AxiosError<{ message?: string }>;
+
+           if (error instanceof AxiosError && error.response?.status === 429) {
+          toast.error(
+            error.response?.data?.message || "Too many requests. Try again later."
+          );
+        }
           return axiosError.message;
         }
       }
@@ -63,21 +70,25 @@ export const useVendorProduct = (product: string | undefined, page: number) => {
   };
 };
 
-export const useQueryProduct = (url: string) => {
+export const useQueryProduct = (url: string, queryKey?: string) => {
   const { data, error, isLoading, refetch, isError, isFetching } = useQuery({
-    queryKey: ["products", url],
-    queryFn: getRequest,
+    queryKey: ["products", queryKey ?? url] as [string, string],
+    queryFn: async (context) => {
+      try {
+        return await getRequest(context);
+      } catch (error: unknown) {
+        if (error instanceof AxiosError && error.response?.status === 429) {
+          toast.error(
+            error.response?.data?.message || "Too many requests. Try again later."
+          );
+        }
+        
+      }
+    },
   });
-  return { data, error, isLoading, refetch, isError, isFetching };
+
+  return { data, error, refetch, isLoading, isError, isFetching };
 };
-// // get single product
-// export const useQueryAllProduct = (url: string) => {
-//   const { data, error, isLoading } = useQuery({
-//     queryKey: ["products", url],
-//     queryFn: getRequest,
-//   });
-//   return { data, error, isLoading };
-// };
 
 export const useMutationContactMessageFunction = (queryKey: string) => {
   const queryClient = useQueryClient();
@@ -108,9 +119,15 @@ export const useMutationAdminAddProductFunction = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
-    // onError: (error) => {
-    //   console.error("Failed to delete product:", error);
-    // },
+       onError: (error: unknown) => {
+       if (error instanceof AxiosError && error.response?.status === 429) {
+        toast.error(
+          error.response?.data?.message || "Too many requests. Try again later.",
+        );
+
+        return;
+      }
+    },
   });
 };
 export const useMutationEditStickStatusFunction = () => {
@@ -156,8 +173,14 @@ export const useMutationDeleteProductFunction = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
-    onError: (error) => {
-      console.error("Failed to delete product:", error);
+  onError: (error: unknown) => {
+       if (error instanceof AxiosError && error.response?.status === 429) {
+        toast.error(
+          error.response?.data?.message || "Too many requests. Try again later.",
+        );
+
+        return;
+      }
     },
   });
 };

@@ -219,7 +219,6 @@ const SignUp = () => {
     setMessage("");
     setIsError(false);
 
-
     try {
       const { data } = await API.post(
         "/signup",
@@ -253,6 +252,13 @@ const SignUp = () => {
       }, 1500);
     } catch (error: unknown) {
       const err = error as AxiosError<{ message: string; status: boolean }>;
+      if (err.response?.status === 429) {
+        toast.error(
+          err.response?.data.message || "Too many requests. Try again later.",
+        );
+
+        return;
+      }
       setIsError(true);
       setMessage(
         err.response?.data?.message ||
