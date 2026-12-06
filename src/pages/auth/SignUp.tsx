@@ -28,7 +28,7 @@ const SignUp = () => {
     password,
   } = useAuthContextStore();
 
-  const { data: availableCategories, isLoading: isLoadingAvailableCategories } =
+  const { data: availableCategories = [], isLoading: isLoadingAvailableCategories } =
     useQueryProduct("/available-subcategories");
   const { data } = useQueryProduct("/get-all-banks");
 
@@ -59,18 +59,34 @@ const SignUp = () => {
   const navigate = useNavigate();
   const timerRef = useRef<number | null>(null);
 
+  const accountName = `${lastName} ${firstName}`.trim();
+
   useEffect(() => {
     const fetchUserAccountName = async (
       accountNumber: string,
       bankCode: string,
     ) => {
       try {
+        setUserBankName("");
         setIsFetchingBankDetails(true);
         const { data } = await API.post(`/get-user-bank-name`, {
           accountNumber,
           bankCode,
         });
+
         setUserBankName(data?.data?.data?.account_name);
+
+        const BankAccountName = data?.data?.data?.account_name;
+
+        const checkNameAndBankNameValidation =
+          BankAccountName.toLowerCase().includes(firstName.toLowerCase()) &&
+          BankAccountName.toLowerCase().includes(lastName.toLowerCase());
+
+        if (checkNameAndBankNameValidation === false) {
+          toast.error(`Bank name doesn't match your full name.`);
+          // setUserBankName('')
+          return;
+        }
       } catch (error) {
         if (axios.isAxiosError(error)) {
           toast.error(
@@ -99,7 +115,7 @@ const SignUp = () => {
     }, 500);
 
     return () => clearTimeout(timeout);
-  }, [accountNumber, bankName.code]);
+  }, [accountNumber, bankName.code, firstName, lastName]);
 
   const [selectedCategoryAndSubCategory, setSelectedCategoryAndSubCategory] =
     useState<userCategoryAndSubCategory[]>([]);
@@ -147,8 +163,6 @@ const SignUp = () => {
     });
   };
 
-  const accountName = `${lastName} ${firstName}`.trim();
-
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -172,7 +186,11 @@ const SignUp = () => {
       }
       setStep(2);
     } else if (step === 2) {
-      if (!businessName.trim() || !businessDescription || !selectedCategory) {
+      if (
+        !businessName.trim() ||
+        !businessDescription ||
+        selectedCategoryAndSubCategory.length == 0
+      ) {
         setIsError(true);
         setMessage("Please fill in your business profile information.");
         return;
@@ -184,6 +202,16 @@ const SignUp = () => {
         setMessage(
           "Please enter a valid 10-digit account number and select your bank.",
         );
+        return;
+      }
+
+      const checkNameAndBankNameValidation =
+        userBankName.toLowerCase().includes(firstName.toLowerCase()) &&
+        userBankName.toLowerCase().includes(lastName.toLowerCase());
+
+      if (checkNameAndBankNameValidation === false) {
+        toast.error(`Bank name doesn't match your full name.`);
+        // setUserBankName('')
         return;
       }
       setStep(4);
