@@ -477,7 +477,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
             </div>
           )}
 
-          <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-aut">
+          <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto">
             <div className="overflow-x-auto lg:w-[130%] xl:w-full">
               <table className="w-full text-left border-collapse border border-gray-200 ">
                 <thead>
