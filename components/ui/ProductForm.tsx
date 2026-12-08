@@ -12,7 +12,7 @@ import Loader from "../Loader";
  
 const ProductForm = (): React.JSX.Element => {
   const { mutateAsync } = useMutationAdminAddProductFunction();
-   const { data, isLoading} = useQueryProduct("/admin/selected-categories");
+   const { data, isLoading} = useQueryProduct("/selected-categories");
 
    const categories_and_subCategories: {subCategories: string[], categories: string[]} | null = data?.data || null
   const [loading, setLoading] = useState(false);

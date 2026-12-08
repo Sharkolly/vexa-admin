@@ -1,8 +1,8 @@
 import axios from "axios";
 
 const API = axios.create({
-  // baseURL: "http://localhost:5001/api/vendor/", 
-  baseURL: 'https://vexa-server.onrender.com/api/vendor/',
+  baseURL: "http://localhost:5001/api/vendor/", 
+  // baseURL: 'https://vexa-server.onrender.com/api/vendor/',
   withCredentials: true,
 });
 
