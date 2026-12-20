@@ -28,7 +28,7 @@ const SignUp = () => {
     password,
   } = useAuthContextStore();
 
-  const { data: availableCategories = [], isLoading: isLoadingAvailableCategories } =
+  const { data: availableCategories = {}, isLoading: isLoadingAvailableCategories } =
     useQueryProduct("/available-subcategories");
   const { data } = useQueryProduct("/get-all-banks");
 
@@ -121,8 +121,8 @@ const SignUp = () => {
     useState<userCategoryAndSubCategory[]>([]);
 
   const activeCategory =
-    Array.isArray(availableCategories) &&
-    availableCategories.find(
+    Array.isArray(availableCategories.data) &&
+    availableCategories.data.find(
       // const activeCategory = availableCategories.find(
       (c: { slug: string }) => c.slug === selectedCategory,
     );
@@ -298,6 +298,8 @@ const SignUp = () => {
   };
 
   if (isLoadingAvailableCategories) return;
+
+ 
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
