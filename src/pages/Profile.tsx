@@ -586,7 +586,7 @@ export const AdminVendorProfile: React.FC = () => {
             </div>
           )}
 
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-between max-md:flex-col max-md:items-start max-md:gap-3 ">
             <span className="text-xs text-slate-400">
               Changes apply instantly across Vexa.
             </span>
