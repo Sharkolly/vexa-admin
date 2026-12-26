@@ -72,10 +72,10 @@ const VendorNavbar: React.FC<VendorNavbarProps> = ({
           </div>
 
           <div className="hidden md:flex flex-col text-left">
-            <span className="text-xs font-bold capitalize text-gray-900 truncate max-w-[130px]">
+            <span className="text-xs font-bold uppercase text-gray-900 truncate max-w-[130px]">
               {user?.businessName}
             </span>
-            <span className="text-[10px] font-medium text-gray-500 capitalize truncate max-w-[130px]">
+            <span className="text-[10px] font-medium text-gray-500 uppercase truncate max-w-[130px]">
               {user?.firstName}
             </span>
           </div>

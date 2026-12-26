@@ -28,17 +28,22 @@ const SignUp = () => {
     password,
   } = useAuthContextStore();
 
-  const { data: availableCategories = {}, isLoading: isLoadingAvailableCategories } =
+  const { data: availableCategories, isLoading: isLoadingAvailableCategories } =
     useQueryProduct("/available-subcategories");
   const { data } = useQueryProduct("/get-all-banks");
-
-  const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
   const allBanks = data?.data?.data || [];
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const CategoriesAvailable = availableCategories?.data || [];
+
+  const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
+
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [userBankName, setUserBankName] = useState("");
   const [businessName, setBusinessName] = useState("");
+  const [registeredBusinessName, setRegisteredBusinessName] = useState("");
+  const [businessAddress, setBusinessAddress] = useState("");
+  const [businessCacNumber, setBusinessCacNumber] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
 
   const [bankName, setBankName] = useState({
@@ -121,8 +126,8 @@ const SignUp = () => {
     useState<userCategoryAndSubCategory[]>([]);
 
   const activeCategory =
-    Array.isArray(availableCategories.data) &&
-    availableCategories.data.find(
+    Array.isArray(CategoriesAvailable) &&
+    CategoriesAvailable.find(
       // const activeCategory = availableCategories.find(
       (c: { slug: string }) => c.slug === selectedCategory,
     );
@@ -189,7 +194,10 @@ const SignUp = () => {
       if (
         !businessName.trim() ||
         !businessDescription ||
-        selectedCategoryAndSubCategory.length == 0
+        selectedCategoryAndSubCategory.length == 0 ||
+        !businessAddress ||
+        !businessCacNumber ||
+        !registeredBusinessName
       ) {
         setIsError(true);
         setMessage("Please fill in your business profile information.");
@@ -257,6 +265,9 @@ const SignUp = () => {
           lastName,
           phoneNumber,
           businessName,
+          businessAddress,
+          businessCacNumber,
+          registeredBusinessName,
           // category,
           // selectedCategory,
           selectedCategoryAndSubCategory,
@@ -298,8 +309,6 @@ const SignUp = () => {
   };
 
   if (isLoadingAvailableCategories) return;
-
- 
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
@@ -540,7 +549,7 @@ const SignUp = () => {
 
               {/* STEP 2: BUSINESS PROFILE */}
               {step === 2 && (
-                <div className="space-y-4">
+                <div className="space-y-4 overflow-y-scroll h-[60vh] ">
                   <div>
                     <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                       Business Profile
@@ -552,7 +561,7 @@ const SignUp = () => {
 
                   <div className="hidde">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Business / Store Name
+                      Public Business Name
                     </label>
                     <input
                       type="text"
@@ -560,6 +569,34 @@ const SignUp = () => {
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
                       placeholder="e.g. Apex Ventures Nigeria"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all placeholder:text-slate-400"
+                    />
+                  </div>
+                  <div className="hidde">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Registered Business Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={registeredBusinessName}
+                      onChange={(e) =>
+                        setRegisteredBusinessName(e.target.value)
+                      }
+                      placeholder="e.g. Fola's Gadgets"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all placeholder:text-slate-400"
+                    />
+                  </div>
+                  <div className="hidde">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Business Operating Address
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={businessAddress}
+                      onChange={(e) => setBusinessAddress(e.target.value)}
+                      placeholder="e.g. 12 Goodness Plaza, Computer Village, Ikeja, Lagos, Nigeria"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all placeholder:text-slate-400"
                     />
                   </div>
@@ -581,26 +618,49 @@ const SignUp = () => {
                     ></textarea>
                   </div>
 
+                  <div className="hidde">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Business CAC Registration Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={businessCacNumber}
+                      onChange={(e) => setBusinessCacNumber(e.target.value)}
+                      placeholder="e.g. RC 123456"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all placeholder:text-slate-400"
+                    />
+                  </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Business Category
                     </label>
-                    <select
-                      value={selectedCategory}
-                      onChange={(e) => {
-                        categoryOnChange(e);
-                        // handleOnChange(e);
-                      }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all capitalize cursor-pointer"
-                    >
-                      {availableCategories.map(
-                        (category: { slug: string; name: string }) => (
-                          <option key={category.slug} value={category.slug}>
-                            {category.name}
-                          </option>
-                        ),
-                      )}
-                    </select>
+                    {CategoriesAvailable.length > 0 ? (
+                      <select
+                        value={selectedCategory}
+                        onChange={(e) => {
+                          categoryOnChange(e);
+                          // handleOnChange(e);
+                        }}
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all capitalize cursor-pointer"
+                      >
+                        {CategoriesAvailable.map(
+                          (category: { slug: string; name: string }) => (
+                            <option key={category.slug} value={category.slug}>
+                              {category.name}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    ) : (
+                      <div>
+                        <p className="text-sm mt-2 text-gray-500">
+                          No available business category at the moment, Please
+                          try again later.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex gap-3 items-center mt-3">
@@ -624,41 +684,53 @@ const SignUp = () => {
                     <label className="block text-xs font-semibold text-slate-700 mb-3">
                       Business Sub Category
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                      {activeCategory?.subCategories?.map(
-                        (sub: { slug: string; name: string }) => {
-                          const isChecked = selectedCategoryAndSubCategory.some(
-                            (item) =>
-                              item.category === selectedCategory &&
-                              item.subCategory === sub.slug,
-                          );
+                    {CategoriesAvailable.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        {activeCategory?.subCategories?.map(
+                          (sub: { slug: string; name: string }) => {
+                            const isChecked =
+                              selectedCategoryAndSubCategory.some(
+                                (item) =>
+                                  item.category === selectedCategory &&
+                                  item.subCategory === sub.slug,
+                              );
 
-                          return (
-                            <label
-                              key={sub.slug}
-                              className={`flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 border rounded-lg text-sm transition-all cursor-pointer select-none      ${
-                                isChecked
-                                  ? "border-emerald-600 bg-emerald-50/50 text-slate-900 font-medium"
-                                  : "border-slate-200 text-slate-700 hover:border-slate-300"
-                              }
+                            return (
+                              <label
+                                key={sub.slug}
+                                className={`flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 border rounded-lg text-sm transition-all cursor-pointer select-none      ${
+                                  isChecked
+                                    ? "border-emerald-600 bg-emerald-50/50 text-slate-900 font-medium"
+                                    : "border-slate-200 text-slate-700 hover:border-slate-300"
+                                }
                          
                             `}
-                            >
-                              <input
-                                type="checkbox"
-                                value={sub.slug}
-                                checked={isChecked}
-                                onChange={() => handleCheckboxChange(sub.slug)}
-                                className="w-4 h-4 text-emerald-600 bg-white border-slate-300 rounded focus:ring-emerald-600 focus:ring-2 cursor-pointer accent-emerald-600"
-                              />
-                              <span className="capitalize text-xs sm:text-sm truncate">
-                                {sub.name}
-                              </span>
-                            </label>
-                          );
-                        },
-                      )}
-                    </div>
+                              >
+                                <input
+                                  type="checkbox"
+                                  value={sub.slug}
+                                  checked={isChecked}
+                                  onChange={() =>
+                                    handleCheckboxChange(sub.slug)
+                                  }
+                                  className="w-4 h-4 text-emerald-600 bg-white border-slate-300 rounded focus:ring-emerald-600 focus:ring-2 cursor-pointer accent-emerald-600"
+                                />
+                                <span className="capitalize text-xs sm:text-sm truncate">
+                                  {sub.name}
+                                </span>
+                              </label>
+                            );
+                          },
+                        )}
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-sm mt-2 text-gray-500">
+                          No available business sub category at the moment,
+                          Please try again later.
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex gap-3 items-center mt-3">
@@ -731,29 +803,49 @@ const SignUp = () => {
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       Select Bank
                     </label>
-                    <select
-                      value={bankName.code}
-                      onChange={(e) => {
-                        const selectedBank = allBanks.find(
-                          (bank: { name: string; code: string }) =>
-                            bank.code === e.target.value,
-                        );
-                        if (selectedBank) setBankName(selectedBank);
-                      }}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all cursor-pointer"
-                    >
-                      {allBanks.map((bank: { name: string; code: string }) => (
-                        <>
-                          <option
-                            key={bank.name}
-                            value={bank.code}
-                            className="capitalize"
-                          >
-                            {bank.name}
-                          </option>
-                        </>
-                      ))}
-                    </select>
+                    {allBanks.length > 0 ? (
+                      <select
+                        value={bankName.code}
+                        onChange={(e) => {
+                          const selectedBank = allBanks.find(
+                            (bank: { name: string; code: string }) =>
+                              bank.code === e.target.value,
+                          );
+                          if (selectedBank) setBankName(selectedBank);
+                        }}
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all cursor-pointer"
+                      >
+                        {allBanks.length > 0 ? (
+                          allBanks.map(
+                            (bank: { name: string; code: string }) => (
+                              <>
+                                <option
+                                  key={bank.name}
+                                  value={bank.code}
+                                  className="capitalize"
+                                >
+                                  {bank.name}
+                                </option>
+                              </>
+                            ),
+                          )
+                        ) : (
+                          <div>
+                            <h1>
+                              The bank names are not loaded yet, please refresh
+                              or try again
+                            </h1>
+                          </div>
+                        )}
+                      </select>
+                    ) : (
+                      <div>
+                        <p className="text-sm mt-2 text-gray-500">
+                          Lists of banks are not available at the moment, Please
+                          try again later..
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -763,6 +855,7 @@ const SignUp = () => {
                     <input
                       type="text"
                       required
+                      disabled={allBanks.length > 0 ? false : true}
                       maxLength={10}
                       value={accountNumber}
                       onChange={(e) =>

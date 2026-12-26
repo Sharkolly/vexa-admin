@@ -8,7 +8,11 @@ import { Link } from "react-router-dom";
 import { ConfirmationModal } from "../../components/ui/PopUp";
 import { FeedbackModal } from "../../components/ui/Feedback";
 import MobileProducts from "../../components/ui/MobileProducts";
-import {getPages, formatNaira, renderStatusBadge} from "../../utils/functions";
+import {
+  getPages,
+  formatNaira,
+  renderStatusBadge,
+} from "../../utils/functions";
 import { useAuthContextStore } from "../../store/useAuthContext";
 import {
   PackageCheck,
@@ -54,6 +58,8 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
     isFetching,
     // isError,
   } = useVendorProduct("", currentPage);
+
+  console.log(data);
   const { mutateAsync } = useMutationEditStickStatusFunction();
   const [showSuccess, setShowSuccess] = useState<boolean | string>("");
   const [message, setMessage] = useState<string>("");
@@ -272,10 +278,10 @@ export const AdminProductList: React.FC<AdminProductListProps> = ({
     };
   }, [displayedSearchData.data]);
 
-const deleteConfirmation = (product: { _id: string; name: string }) => {
-      // setIsModalOpen(true);
-      setProductToDelete(product);
-    };
+  const deleteConfirmation = (product: { _id: string; name: string }) => {
+    // setIsModalOpen(true);
+    setProductToDelete(product);
+  };
 
   const displayedCurrentPage =
     (currentPage ?? 1) ? (data?.currentPage ?? 1) : 1;
@@ -283,7 +289,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
   const displayedTotalPages = displayedSearchData?.totalPages ?? 1;
 
   if (totalPages < 1) return null;
-  
+
   const pages = getPages(displayedTotalPages, displayedCurrentPage);
 
   const RefreshBtn = () => dataRefetch();
@@ -298,7 +304,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
           <Loader />
         </div>
       ) : (
-        <div className="min-h-screen lg:ml-64 xl:ml-54 bg-gray-50/50 p-4  max-md:pt-19 md:pt-20  xl:pr-10 space-y-6">
+        <div className="min-h-screen lg:ml-64 xl:ml-54 bg-gray-50/50 p-4  max-md:pt-19 md:pt-20  xl:pr-10 space-y-6 z-[-1]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -477,9 +483,9 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
             </div>
           )}
 
-          <div className="hidden md:block bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto">
-            <div className="overflow-x-auto lg:w-[130%] xl:w-full">
-              <table className="w-full text-left border-collapse border border-gray-200 ">
+          <div className="hidden md:block  bg-white border border-gray-200/80 rounded-xl shadow-2xs overflow-x-auto z-0">
+            <div className="overflow-x-auto overflow-y-auto lg:w-[130%] xl:w-full z-0  ">
+              <table className="w-full text-left relativ border-collapse border border-gray-200 z-0 ">
                 <thead>
                   <tr className="bg-gray-50/80 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
                     <th className="py-3 px-3 w-10">
@@ -512,7 +518,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 text-xs text-gray-700">
+                <tbody className="divide-y divide-gray-100 text-xs text-gray-700 z-0">
                   {displayedSearchData?.data.length === 0 ? (
                     <tr>
                       <td
@@ -532,7 +538,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                             isSelected ? "bg-emerald-50/30" : ""
                           }`}
                         >
-                          <td className="border border-gray-200 py-1.5 px-3 ">
+                          <td className="border border-gray-200 py-2  px-3 ">
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -541,15 +547,15 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                             />
                           </td>
 
-                          <td className="border border-gray-200 py-1.5 px-3 ">
+                          <td className="border border-gray-200 py-2  px-3 ">
                             <div className="flex items-center gap-3 max-xl:truncate  w-full">
                               <img
                                 src={product.images[0] || "/placeholder.png"}
                                 alt={product.name}
                                 loading="lazy"
-                                className="w-15 h-15 rounded-sm object-cover border border-gray-200 bg-gray-50 flex-shrink-0"
+                                className="w-17 h-17  rounded-sm object-cover border border-gray-200 bg-gray-50 flex-shrink-0"
                               />
-                              <div className="max-xl:truncate max-w-[80px">
+                              <div className="max-xl:truncate max-w-[80px flex flex-col gap-1">
                                 <h3 className="font-semibold text-gray-900 truncate hover:text-emerald-600 transition-colors">
                                   {product.name}
                                 </h3>
@@ -566,12 +572,18 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                                     </>
                                   )}
                                 </div>
+                                <div className="flex items-center gap-2 text-[11px] text-gray-400 mt-0.5">
+                                  <span className="truncate">
+                                    Date Posted:{" "}
+                                    {new Date(product.createdAt).toDateString()}
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           </td>
 
                           <td
-                            className="border border-gray-200 py-1.5 px-3"
+                            className="border border-gray-200 py-2  px-3"
                             title={product._id}
                           >
                             <div className="capitalize truncate font-medium text-gray-800">
@@ -582,7 +594,7 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                             </div>
                           </td>
 
-                          <td className="border border-gray-200 py-1.5 px-3">
+                          <td className="border border-gray-200 py-2  px-3">
                             <div className="font-bold text-gray-900">
                               {formatNaira(product.price)}
                             </div>
@@ -593,23 +605,23 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                             )}
                           </td>
 
-                          <td className="border border-gray-200 py-1.5 px-3 font-medium  text-gray-600">
+                          <td className="border border-gray-200 py-2  px-3 font-medium  text-gray-600">
                             {product.condition}
                           </td>
 
-                          <td className="border border-gray-200 py-1.5 truncate  font-semibold px-3">
+                          <td className="border border-gray-200 py-2  truncate  font-semibold px-3">
                             {renderStatusBadge(
                               product.stock,
                               product.stockQuantity,
                             )}
                           </td>
 
-                          <td className="border border-gray-200 py-1.5 px-3 text-center ">
+                          <td className="border border-gray-200 py-2  px-3 text-center ">
                             <span>
                               {product.disabled ? "Disabled" : "Not Disabled"}
                             </span>
                           </td>
-                          <td className="border border-gray-200 py-1.5 px-3 text-right ">
+                          <td className="border border-gray-200 py-2 relative px-3 text-right ">
                             <div className="flex items-center justify-end gap-2">
                               <Link
                                 to={`/edit-product/${user?._id}/${product._id}`}
@@ -637,7 +649,9 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                                 </svg>
                                 <span>Edit</span>
                               </Link>
-                              <div className="relative inline-block">
+
+                              {/* list options menu */}
+                              <div className="inline-block z-60">
                                 <button
                                   type="button"
                                   onClick={() => openOptionsBtn(product._id)}
@@ -651,8 +665,8 @@ const deleteConfirmation = (product: { _id: string; name: string }) => {
                                 {activeMenuId === product._id && (
                                   <div
                                     role="menu"
-                                    className="absolute right-10 top-full z-50 mt-2 w-48
-          overflow-hidden rounded-xl border border-emerald-200
+                                    className="absolute top-[0px]  right-10 z-100 w-48
+          overflow-hidde  rounded-xl border border-emerald-200
           bg-gray-50 p-1.5 shadow-lg cursor-pointer"
                                   >
                                     <Link
