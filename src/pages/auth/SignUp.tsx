@@ -35,7 +35,7 @@ const SignUp = () => {
 
   const CategoriesAvailable = availableCategories?.data || [];
 
-  const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
+  const [selectedCategory, setSelectedCategory] = useState<string>("electronics");
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [phoneNumber, setPhoneNumber] = useState("");
