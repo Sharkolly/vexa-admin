@@ -37,7 +37,7 @@ const SignUp = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1); 
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [userBankName, setUserBankName] = useState("");
   const [businessName, setBusinessName] = useState("");
