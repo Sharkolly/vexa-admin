@@ -81,18 +81,6 @@ const SignUp = () => {
         });
 
         setUserBankName(data?.data?.data?.account_name);
-
-        // const BankAccountName = data?.data?.data?.account_name;
-
-        // const checkNameAndBankNameValidation =
-        //   BankAccountName.toLowerCase().includes(firstName.toLowerCase()) &&
-        //   BankAccountName.toLowerCase().includes(lastName.toLowerCase());
-
-        // if (checkNameAndBankNameValidation === false) {
-        //   toast.error(`Bank name doesn't match your full name.`);
-        //   // setUserBankName('')
-        //   return;
-        // }
       } catch (error) {
         if (axios.isAxiosError(error)) {
           toast.error(
@@ -224,8 +212,8 @@ const SignUp = () => {
       //   .trim().toLowerCase()
       //   .includes(userFullName.trim().toLowerCase());
 
-        // console.log(userFullName.toLowerCase())
-        console.log('bank', userBankName.toLowerCase())
+      // console.log(userFullName.toLowerCase())
+      console.log("bank", userBankName.toLowerCase());
 
       if (checkNameAndBankNameValidation === false) {
         toast.error(`Bank name doesn't match your full name.`);
@@ -715,11 +703,13 @@ const SignUp = () => {
                       ))}
                   </div>
 
-                  <div className=" mt-4">
+                  <div className=" mt- ">
                     <label className="block text-xs font-semibold text-slate-700 mb-3">
                       Business Sub Category
                     </label>
-                    {CategoriesAvailable.length > 0 ? (
+                    {CategoriesAvailable.length < 1 ? (
+                      " No available business category at the moment, Please try again later."
+                    ) : activeCategory?.subCategories.length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         {activeCategory?.subCategories?.map(
                           (sub: { slug: string; name: string }) => {
@@ -759,10 +749,10 @@ const SignUp = () => {
                         )}
                       </div>
                     ) : (
-                      <div>
-                        <p className="text-sm mt-2 text-gray-500">
-                          No available business sub category at the moment,
-                          Please try again later.
+                      <div className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all capitalize cursor-pointer ">
+                        <p className="text-sm text-gray-500">
+                          All subcategories in the {selectedCategory} category
+                          has been occupied. Please chackout another category.
                         </p>
                       </div>
                     )}
