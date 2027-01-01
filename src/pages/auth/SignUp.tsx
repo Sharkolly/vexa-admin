@@ -37,7 +37,7 @@ const SignUp = () => {
 
   const [selectedCategory, setSelectedCategory] = useState<string>("groceries");
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [userBankName, setUserBankName] = useState("");
   const [businessName, setBusinessName] = useState("");
@@ -45,6 +45,7 @@ const SignUp = () => {
   const [businessAddress, setBusinessAddress] = useState("");
   const [businessCacNumber, setBusinessCacNumber] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
+  const [businessState, setBusinessState] = useState("lagos");
 
   const [bankName, setBankName] = useState({
     name: "Access Bank",
@@ -81,17 +82,17 @@ const SignUp = () => {
 
         setUserBankName(data?.data?.data?.account_name);
 
-        const BankAccountName = data?.data?.data?.account_name;
+        // const BankAccountName = data?.data?.data?.account_name;
 
-        const checkNameAndBankNameValidation =
-          BankAccountName.toLowerCase().includes(firstName.toLowerCase()) &&
-          BankAccountName.toLowerCase().includes(lastName.toLowerCase());
+        // const checkNameAndBankNameValidation =
+        //   BankAccountName.toLowerCase().includes(firstName.toLowerCase()) &&
+        //   BankAccountName.toLowerCase().includes(lastName.toLowerCase());
 
-        if (checkNameAndBankNameValidation === false) {
-          toast.error(`Bank name doesn't match your full name.`);
-          // setUserBankName('')
-          return;
-        }
+        // if (checkNameAndBankNameValidation === false) {
+        //   toast.error(`Bank name doesn't match your full name.`);
+        //   // setUserBankName('')
+        //   return;
+        // }
       } catch (error) {
         if (axios.isAxiosError(error)) {
           toast.error(
@@ -217,6 +218,15 @@ const SignUp = () => {
         userBankName.toLowerCase().includes(firstName.toLowerCase()) &&
         userBankName.toLowerCase().includes(lastName.toLowerCase());
 
+      // const userFullName = `${firstName} ${lastName}`;
+
+      // const checkNameAndBankNameValidation = userBankName
+      //   .trim().toLowerCase()
+      //   .includes(userFullName.trim().toLowerCase());
+
+        // console.log(userFullName.toLowerCase())
+        console.log('bank', userBankName.toLowerCase())
+
       if (checkNameAndBankNameValidation === false) {
         toast.error(`Bank name doesn't match your full name.`);
         // setUserBankName('')
@@ -267,6 +277,7 @@ const SignUp = () => {
           businessName,
           businessAddress,
           businessCacNumber,
+          businessState,
           registeredBusinessName,
           // category,
           // selectedCategory,
@@ -314,7 +325,7 @@ const SignUp = () => {
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
       <main className="min-h-screen grid grid-cols-1 lg:grid-cols-12 ">
         {/* Left Side: Background Image Hero Panel */}
-        <section className="relative hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between p-12 overflow-hidden bg-slate-950">
+        <section className="relative hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between p-12 overflow-hidden bg-slate-950 ">
           <div className="absolute inset-0 z-0">
             <img
               src="https://images.unsplash.com/photo-1556742049-0a67dd3f12d4?q=80&w=1200&auto=format&fit=crop"
@@ -354,7 +365,7 @@ const SignUp = () => {
         </section>
 
         {/* Right Side: Multi-Step Form */}
-        <section className="lg:col-span-7 xl:col-span-7 flex flex-col justify-between p-6 sm:p-10 lg:p-14 bg-white">
+        <section className="lg:col-span-7 xl:col-span-7 flex flex-col justify-between px-6  smp-10 lg:p-14 bg-white max-md:py-0 ">
           <div className="max-w-xl   w-full mx-auto my-auto space-y-8">
             {/* Header & Login Link */}
             <div className="flex items-center justify-between">
@@ -549,7 +560,7 @@ const SignUp = () => {
 
               {/* STEP 2: BUSINESS PROFILE */}
               {step === 2 && (
-                <div className="space-y-4 overflow-y-scroll h-[60vh] ">
+                <div className="space-y-6  overflow-y-scroll h-[65vh] ">
                   <div>
                     <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
                       Business Profile
@@ -620,7 +631,10 @@ const SignUp = () => {
 
                   <div className="hidde">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Business CAC Registration Number
+                      Business CAC Registration Number{" "}
+                      <span className="text-[11px]   text-slate-400 ">
+                        ( To be verified by the admin, it must be valid)
+                      </span>
                     </label>
                     <input
                       type="text"
@@ -630,6 +644,27 @@ const SignUp = () => {
                       placeholder="e.g. RC 123456"
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/10 transition-all placeholder:text-slate-400"
                     />
+                  </div>
+
+                  <div className="hidde">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Business State Location
+                    </label>
+                    <select
+                      name="location"
+                      id=""
+                      value={businessState}
+                      onChange={(e) => {
+                        console.log(e.target.value);
+                        setBusinessState(e.target.value);
+                      }}
+                      className="w-full border px-3.5 py-2.5 border-slate-200 bg-slate-50 rounded-lg text-sm focus:outline-none"
+                    >
+                      <option value="lagos">Lagos</option>
+                      <option value="ogun">Ogun</option>
+                      <option value="oyo">Oyo</option>
+                      <option value="ondo">Ondo</option>
+                    </select>
                   </div>
 
                   <div>
